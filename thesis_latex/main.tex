@@ -1,0 +1,122 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[mongolian]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, chains, fit, calc}
+\usepackage{pgffor}
+
+\geometry{
+    a4paper,
+    left=30mm,
+    right=25mm,
+    top=25mm,
+    bottom=25mm
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    pdftitle={Хүйсийн болон нийгмийн тэгш, хүртээмжтэй байдлыг хангахад чиглэсэн хиймэл оюунт чатбот хөгжүүлэх нь},
+    pdfauthor={Ц.Болортуяа},
+    pdfsubject={Бакалаврын төгсөлтийн ажил}
+}
+
+\bibliographystyle{ieeetr}
+\setstretch{1.5}
+
+\pagenumbering{arabic}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{\thepage}
+\addtolength{\headheight}{2pt}
+
+\begin{document}
+
+% Title page
+\include{chapters/titlepage}
+
+% Approval page
+\include{chapters/approval}
+
+% Schedule page
+\include{chapters/schedule}
+
+% Progress page
+\include{chapters/progress}
+
+% Review page
+\include{chapters/review}
+
+% Copyright page
+\include{chapters/copyright}
+
+% Abstract
+\include{chapters/abstract}
+
+% Acknowledgments
+\include{chapters/acknowledgments}
+
+% Abbreviations
+\include{chapters/abbreviations}
+
+% Table of contents
+\pagenumbering{roman}
+\tableofcontents
+\thispagestyle{fancy}
+
+% List of figures
+\listoffigures
+\thispagestyle{fancy}
+
+% List of tables
+\listoftables
+\thispagestyle{fancy}
+
+% Main content
+\clearpage
+\pagenumbering{arabic}
+
+% Chapter 1: Theoretical Foundation
+\include{chapters/chapter1}
+
+% Chapter 2: Research and Solution Design
+\include{chapters/chapter2}
+
+% Chapter 3: System Design
+\include{chapters/chapter3}
+
+% Chapter 4: Implementation
+\include{chapters/chapter4}
+
+% Chapter 5: Testing and Evaluation
+\include{chapters/chapter5}
+
+% Chapter 6: Conclusion
+\include{chapters/chapter6}
+
+% Bibliography
+\clearpage
+\addcontentsline{toc}{chapter}{Ном зүй}
+\bibliography{references}
+
+% Appendix
+\include{chapters/appendix}
+
+\end{document}

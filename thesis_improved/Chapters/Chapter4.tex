@@ -1,0 +1,281 @@
+% Бүлэг 4
+
+\chapter{Системийн хэрэгжилт}
+\label{Chapter4}
+
+\section{Бүлгийн зорилго}
+
+Энэхүү бүлэгт өмнөх бүлэгт тодорхойлсон зохиомжийн дагуу системийн хэрэгжилтийг авч үзнэ. Үүнд: хэрэглэгдсэн технологууд, системийн архитектурын хэрэгжилт, мэдлэгийн сангийн бүрдүүлэлт, RAG pipeline-ийн хэрэгжилт болон хэрэглэгчийн интерфейсийг хэрэгжүүлсэн байдлыг тайлбарлана.
+
+\section{Технологийн сонголт}
+
+Энэхүү бүлэгт дипломын ажлын хүрээнд хэрэгжүүлсэн prototype болон түүнийг цаашид өргөтгөх боломжтой технологийн стекийн талаар тайлбарлав. Технологи бүрийг сонгохдоо хоёр зүйлийг зэрэг харгалзсан: нэгдүгээрт, одоогийн шатанд ажиллах боломжтой прототип бүтээх; хоёрдугаарт, ирээдүйд илүү бодит хэрэглээнд шилжихэд архитектурыг бүхэлд нь өөрчлөхгүй байх.
+
+\subsection{Frontend хэсэг}
+
+Хэрэглэгчийн чат интерфэйсийг хэрэгжүүлэхэд HTML5, CSS3, JavaScript, React.js болон Axios-ийг ашигласан. Эдгээр технологийн сонголтын үндэслэл нь дараах байдалтай:
+\begin{itemize}
+    \item \textbf{HTML5/CSS3/JavaScript} нь веб интерфэйсийн үндсэн суурь болж, чат цонх, оруулах талбар, эх сурвалжийн жагсаалт зэрэг харагдацын элементүүдийг хэрэгжүүлэх боломж олгоно.
+    \item \textbf{React.js} нь компонент төвтэй бүтэцтэй тул чат мессеж, ачаалалтын төлөв, эх сурвалжийн холбоос зэрэг давтагддаг хэсгүүдийг салангид байдлаар зохион байгуулахад тохиромжтой.
+    \item \textbf{Axios} нь frontend-ээс backend API руу хүсэлт илгээх, асуулт-хариултын өгөгдлийг солилцох процессыг энгийн бөгөөд ойлгомжтой болгодог.
+\end{itemize}
+
+Энэ сонголт нь ялангуяа хэрэглэгчийн асуулт, системийн хариулт, эх сурвалжийн харуулалтыг хурдан туршиж сайжруулахад тохиромжтой. Прототипийн шатанд UI-г хурдан өөрчилж, хэрэглэгчийн урсгалыг шалгах боломж React дээр илүү сайн хангагдсан \cite{react_docs}.
+
+\lstinputlisting[language=JavaScript, caption={Чат интерфэйсийн жишээ код}, label={lst:chat_component}]{./Code/chat_component.js}
+
+\subsection{Backend хэсэг}
+
+Серверийн талыг Python 3.10+, FastAPI болон Pydantic ашиглан хэрэгжүүлсэн. Үндэслэл нь дараах байдалтай:
+\begin{itemize}
+    \item \textbf{Python} нь текст боловсруулах, NLP, машин сургалтын сангуудтай нягт уялдаатай тул RAG төрлийн системд хамгийн тохиромжтой хэлний нэг юм.
+    \item \textbf{FastAPI} нь REST API-г хурдан байгуулах, маршрутуудыг тодорхой болгох, өндөр уншигдах кодтой байх давуу талтай.
+    \item \textbf{Pydantic} нь хүсэлт болон хариултын бүтэц, талбарын шалгалтыг тодорхой болгодог тул алдаа багатай API боловсруулахад тусалдаг.
+\end{itemize}
+
+Backend-ийн ийм сонголт нь чат үйлчилгээ, түүх авах, санал хүсэлт хадгалах, шинэ эх сурвалж нэмэх зэрэг функцийг нэг төвлөрсөн API хэлбэрээр хэрэгжүүлэх боломж олгосон. FastAPI болон Pydantic-ийн баримтжуулалт сайтай бүтэц нь прототипийг хурдан хэрэгжүүлэхэд мөн давуу тал болсон \cite{fastapi_docs,pydantic_docs}.
+
+\subsection{RAG болон AI хэсэг}
+
+RAG pipeline-ийг нэг том framework-т бүрэн найдахын оронд модульчлагдсан байдлаар хэрэгжүүлсэн. Үүнд дараах үндсэн модуль багтана:
+\begin{itemize}
+    \item \textbf{document\_pipeline.py} нь эх баримтыг цэвэрлэх, хэсэглэх, мета мэдээлэлтэйгээр бэлтгэх үүрэгтэй.
+    \item \textbf{embedding\_module.py} нь асуулт болон баримтын хэсгийг вектор төлөөлөлд хөрвүүлэх abstraction давхарга юм.
+    \item \textbf{vector\_search.py} болон \textbf{hybrid\_retrieval.py} нь утгын болон түлхүүр үгийн түвшний ойролцоог хослуулан илүү хамааралтай хэсгүүдийг олох зорилготой.
+    \item \textbf{prompt\_construction.py} нь татан авсан контекстыг хариулт үүсгэхэд тохирсон бүтэцтэй болгодог.
+    \item \textbf{sensitive\_detection.py} нь эмзэг агуулгатай асуултыг таньж, болгоомжтой чиглүүлэлт өгөх үүрэгтэй.
+\end{itemize}
+
+Ийнхүү модульчлах шалтгаан нь системийн тайлбарлах боломжийг сайжруулах, нэг бүрэлдэхүүнийг өөрчлөхөд бүх pipeline-г дахин бичих шаардлагагүй болгох, мөн ирээдүйд илүү хүчирхэг embedding загвар эсвэл vector store-той холбох боломжийг нээлттэй үлдээхэд оршино. Энэ нь retrieval-augmented generation-ийн үндсэн санаатай нийцэж байгаа бөгөөд мэдлэгийн сантай уялдсан хариулт үүсгэх архитектурын ач холбогдлыг өмнөх судалгаанууд онцолдог \cite{rag_survey,grounded_generation}.
+
+\subsection{Өгөгдөл болон хадгалалтын хэсэг}
+
+Одоогийн prototype-д мэдлэгийн сангийн агуулгыг локал файл болон боловсруулсан текстийн хэсгүүдээр удирдаж, санал хүсэлт ба хариултын түүхийг хөнгөн бүтэцтэйгээр хадгалж байна. Энэ нь хөгжүүлэлтийн эхний шатанд дараах давуу талтай:
+\begin{itemize}
+    \item нэмэлт сервер, өгөгдлийн сангийн хамааралгүйгээр системийг хурдан ажиллуулах,
+    \item retrieval логик болон хариултын чанарыг бага орчинд турших,
+    \item дипломын ажлын туршилт, үнэлгээнд шаардлагатай урсгалыг ойлгомжтой байлгах.
+\end{itemize}
+
+Харин хэрэглэгчийн тоо өсөх, эх сурвалжийн хэмжээ томрох, лог ба аналитик тогтвортой хадгалах шаардлага гарвал PostgreSQL зэрэг бүтэцтэй өгөгдлийн сан, мөн vector index хадгалах илүү тогтвортой дэд бүтэц ашиглах боломжтой. Иймээс одоогийн хэрэгжилт нь prototype хэлбэртэй боловч цаашид өргөтгөх архитектурын суурьтай гэж үзэж болно.
+
+\section{Системийн архитектурын хэрэгжилт}
+
+\subsection{Ерөнхий архитектур}
+
+Системийн архитектур нь дараах үндсэн давхрагуудаас бүрдэнэ:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/system_architecture}
+    \caption[Системийн архитектур]{Системийн архитектур}
+    \label{fig:system_architecture}
+\end{figure}
+
+\subsection{API архитектур}
+
+\lstinputlisting[language=Python, caption={FastAPI үндсэн endpoint-uud}, label={lst:api_endpoints}]{./Code/api_endpoints.py}
+
+API endpoint-uud:
+
+\begin{itemize}
+    \item \textbf{GET /api/health:} Системийн эрүүл мэнд шалгах
+    \item \textbf{POST /api/chat:} Асуулт илгээх, хариулт авах
+    \item \textbf{GET /api/history/:user\_id:} Хэрэглэгчийн асуултын түүх
+    \item \textbf{POST /api/feedback:} Үнэлгээ илгээх
+    \item \textbf{GET /api/sources/:answer\_id:} Хариултын эх сурвалжууд
+    \item \textbf{POST /api/admin/sources:} Эх сурвалж нэмэх
+    \item \textbf{POST /api/admin/reindex:} Мэдлэгийн санг дахин индексжүүлэх
+\end{itemize}
+
+\section{RAG Pipeline-ийн хэрэгжилт}
+
+\subsection{Embedding үүсгэх}
+
+\lstinputlisting[language=Python, caption={Embedding үүсгэх модуль}, label={lst:embedding_module}]{./Code/embedding_module.py}
+
+Embedding үүсгэх процесс:
+\begin{enumerate}
+    \item Текстийг цэвэрлэж, илүүдэл тэмдэгт болон зайг жигдрүүлэх
+    \item Текстийг токен түвшинд задлан төлөөлөх
+    \item Хөнгөн жинтэй embedding модуль ашиглан асуулт болон баримтын хэсгийг вектор хэлбэрт хөрвүүлэх
+    \item Үүссэн векторуудыг тухайн хэсгийн metadata-тай нь хамт retrieval шатанд ашиглахаар хадгалах
+\end{enumerate}
+
+Одоогийн prototype-д embedding давхаргыг хөнгөн жинтэй байдлаар хэрэгжүүлсэн боловч архитектурын хувьд илүү хүчирхэг sentence-transformer төрлийн загвараар солих боломжийг нээлттэй үлдээсэн.
+
+\subsection{Вектор хайлт}
+
+\lstinputlisting[language=Python, caption={Вектор хайлтын модуль}, label={lst:vector_search}]{./Code/vector_search.py}
+
+Вектор хайлтын процесс:
+\begin{enumerate}
+    \item Хэрэглэгчийн асуултыг embedding болгон хөрвүүлэх
+    \item Баримтын хэсгүүдийн вектор төлөөлөлтэй cosine similarity ашиглан харьцуулах
+    \item Олдсон баримтуудыг similarity score-оор эрэмбэлэх
+    \item Хамгийн өндөр хамааралтай хэсгүүдийг дараагийн hybrid retrieval шатанд дамжуулах
+\end{enumerate}
+
+\subsection{Hybrid retrieval}
+
+Систем нь хоёр төрлийн retrieval-ийг хослуулсан:
+\begin{itemize}
+    \item \textbf{Vector search:} Семантик утгын ойролцоонд суурилсан хайлт
+    \item \textbf{BM25-тэй төстэй түлхүүр үгийн хайлт:} Нэр томьёо, гол үгийг харгалзсан эрэмбэлэлт
+\end{itemize}
+
+\lstinputlisting[language=Python, caption={Hybrid retrieval}, label={lst:hybrid_retrieval}]{./Code/hybrid_retrieval.py}
+
+\subsection{Context assembly болон prompt construction}
+
+\lstinputlisting[language=Python, caption={Prompt бүтээх}, label={lst:prompt_construction}]{./Code/prompt_construction.py}
+
+Prompt template нь дараах элементүүдийг агуулна:
+\begin{itemize}
+    \item Системийн заавар (system instruction)
+    \item Retrieval-ээр татсан контекст
+    \item Хэрэглэгчийн асуулт
+    \item Эх сурвалжийн ишлэл форматлах заавар
+\end{itemize}
+
+\section{Мэдлэгийн сангийн хэрэгжилт}
+
+\subsection{Өгөгдөл цуглуулах}
+
+Мэдлэгийн санг бүрдүүлэхэд дараах эх сурвалжууд ашигласан:
+
+\begin{enumerate}
+    \item \textbf{Монгол Улсын хууль эрх зүйн эх сурвалжууд:}
+    \begin{itemize}
+        \item Жендэрийн эрх тэгш байдлыг хангах тухай хууль
+        \item Хөдөлмөрийн тухай хууль
+        \item Боловсролын тухай хууль
+    \end{itemize}
+    
+    \item \textbf{Олон улсын баримт бичгүүд:}
+    \begin{itemize}
+        \item ILO Convention No.111
+        \item CEDAW Конвенц
+        \item UNESCO-гийн материал
+    \end{itemize}
+    
+    \item \textbf{Боловсролын материал:}
+    \begin{itemize}
+        \item Bullying-ийн талаарх заавар
+        \item Нийгмийн хүртээмжтэй байдлын тайлбар
+        \item FAQ материал
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Баримт боловсруулах pipeline}
+
+\lstinputlisting[language=Python, caption={Баримт боловсруулах pipeline}, label={lst:document_pipeline}]{./Code/document_pipeline.py}
+
+Баримт боловсруулах үе шатууд:
+\begin{enumerate}
+    \item \textbf{Цэвэрлэгээ:} HTML tags, special characters устгах
+    \item \textbf{Структурчлал:} Гарчиг, дэд гарчиг ялгах
+    \item \textbf{Chunking:} Текстийг semantics болоор хуваах
+    \item \textbf{Metadata нэмэх:} Эх сурвалжийн тухай мэдээлэл нэмэх
+    \item \textbf{Embedding үүсгэх болон индексдэх}
+\end{enumerate}
+
+\subsection{Chunking параметрүүд}
+
+Хэсэглэлтийн параметрүүд:
+\begin{itemize}
+    \item \textbf{Chunk size:} 512 tokens
+    \item \textbf{Chunk overlap:} 50 tokens
+    \item \textbf{Min chunk length:} 50 characters
+    \item \textbf{Max chunk length:} 2000 characters
+\end{itemize}
+
+\section{Хэрэглэгчийн интерфейсийн хэрэгжилт}
+
+\subsection{Чат интерфейс}
+
+\lstinputlisting[language=JavaScript, caption={Чат API дуудах}, label={lst:chat_api_call}]{./Code/chat_api_call.js}
+
+Чат интерфейсийн үндсэн функц:
+\begin{itemize}
+    \item Асуулт оруулах талбар
+    \item Харилцааны түүх харуулах
+    \item Хариултыг streaming байдлаар харуулах
+    \item Loading indicator харуулах
+    \item Error handling
+\end{itemize}
+
+\subsection{Эх сурвалж харуулах}
+
+Хариултын хамт эх сурвалжуудыг харуулах:
+\begin{itemize}
+    \item Эх сурвалжийн нэр
+    \item Хариултанд хамаарах хэсэг
+    \item Бүрэн текст рүү холбоос
+\end{itemize}
+
+\section{Админ панелийн хэрэгжилт}
+
+\subsection{Эх сурвалж удирдах}
+
+Админ панель дараах функцтэй:
+\begin{itemize}
+    \item Шинэ эх сурвалж нэмэх
+    \item Байгаа эх сурвалжийг засах
+    \item Эх сурвалж устгах
+    \item Мэдлэгийн санг дахин индексжүүлэх
+    \item Embedding параметрүүдийг өөрчлөх
+\end{itemize}
+
+\subsection{Статистик хуудас}
+
+\lstinputlisting[language=Python, caption={Статистик тооцоолол}, label={lst:stats_calculation}]{./Code/stats_calculation.py}
+
+\section{Хариуцлагатай AI-ийн хэрэгжилт}
+
+\subsection{Эмзэг агуулга илрүүлэх}
+
+\lstinputlisting[language=Python, caption={Эмзэг агуулга илрүүлэх}, label={lst:sensitive_detection}]{./Code/sensitive_detection.py}
+
+Систем дараах төрлийн эмзэг агуулгыг илрүүлнэ:
+\begin{itemize}
+    \item Хууль зүйн зөвлөгөө
+    \item Эмчилгээний зөвлөгөө
+    \item Сэжигтэй агуулга
+    \item Өөрсдөд чиглэсэн сүм хэл
+\end{itemize}
+
+\subsection{Чиглүүлэлтийн систем}
+
+Эмзэг асуултуудад систем нь:
+\begin{itemize}
+    \item Агуулгыг хязгаарлана
+    \item Холбогдох эх сурвалж руу чиглүүлнэ
+    \item Албан ёсны байгууллагын холбоос өгнө
+\end{itemize}
+
+\section{Deployment болон Infrastructure}
+
+\subsection{Одоогийн prototype орчин}
+
+Одоогийн хэрэгжилт нь нэг хөгжүүлэлтийн орчинд ажиллах prototype хэлбэртэй. Frontend, backend, мэдлэгийн сангийн боловсруулалт болон retrieval логик нь локал түвшинд ажиллаж байгаа нь системийн үндсэн ажиллагааг шалгах, API урсгал баталгаажуулах, дипломын ажлын demo бэлтгэхэд тохиромжтой. Ийм орчин нь хөгжүүлэлт хурдан явагдах, алдаа засахад хялбар байх давуу талтай.
+
+\subsection{Өргөтгөсөн deployment хувилбар}
+
+Системийг олон хэрэглэгчтэй орчинд байрлуулах бол контейнерчлал дээр суурилсан deployment илүү тохиромжтой. Энэ хүрээнд Docker Compose ашиглан дараах бүрэлдэхүүнүүдийг салангид контейнерээр ажиллуулах боломжтой \cite{docker_docs}:
+\begin{itemize}
+    \item \textbf{Frontend container} нь хэрэглэгчийн веб интерфэйсийг хариуцна.
+    \item \textbf{Backend container} нь API, retrieval pipeline болон бизнес логикийг ажиллуулна.
+    \item \textbf{Search or vector storage container} нь embedding индекс эсвэл retrieval-ийн нэмэлт хадгалалтыг хариуцна.
+    \item \textbf{Reverse proxy container} нь гадаад хандалт, чиглүүлэлт, аюулгүй байдлын үндсэн тохиргоог зохицуулна.
+\end{itemize}
+
+Контейнерчлал сонгох шалтгаан нь орчны тохиргоог давтагдахуйц болгох, хөгжүүлэлт ба байршуулалтын ялгааг багасгах, тус бүрийн бүрэлдэхүүнийг тусад нь шинэчлэх боломж бүрдүүлэхэд оршино \cite{docker_docs}.
+
+\lstinputlisting[language=YAML, caption={Docker compose-ийн жишээ файл}, label={lst:docker_compose}]{./Code/docker_compose.yml}
+
+\section{Бүлгийн дүгнэлт}
+
+Энэ бүлэгт системийн хэрэгжилтийг prototype төвтэй байдлаар авч үзлээ. Frontend талд React.js, backend талд Python ба FastAPI, RAG pipeline-д document processing, embedding, retrieval, prompt construction, sensitive content detection гэсэн салангид модулиудыг ашигласан. Эдгээр технологийг сонгохдоо хурдан прототип бүтээх, баримтад тулгуурласан хариулт өгөх, тайлбарлах боломж, цаашид өргөтгөх чадварыг гол шалгуур болгосон. Мөн одоогийн локал хэрэгжилтээс илүү өргөн хэрэглээнд зориулсан deployment хувилбарыг Docker суурьтайгаар тодорхойлсон.
+
+Дараагийн бүлэгт системийн туршилт болон үнэлгээний үр дүнг авч үзнэ.

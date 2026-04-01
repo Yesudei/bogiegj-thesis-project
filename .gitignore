@@ -1,0 +1,6 @@
+.git/
+.repo_git/
+repo_git/
+.venv/
+__pycache__/
+*.pyc

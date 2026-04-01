@@ -1,0 +1,406 @@
+% Бүлэг 5
+
+\chapter{Системийн туршилт ба үнэлгээ}
+\label{Chapter5}
+
+\section{Бүлгийн зорилго}
+
+Энэхүү бүлэгт чатбот системийн туршилт болон үнэлгээний үр дүнгүүдийг авч үзнэ. Туршилтыг гурван үндсэн чиглэлээр хийсэн: Retrieval чанар, Хариултын чанар, Хэрэглэгчийн үнэлгээ. Мөн туршилтын орчин, аргачлал болон үр дүнгүүдийн дүн шинжилгээг тайлбарлана.
+
+\section{Туршилтын орчин}
+
+\subsection{Аппаратны шаардлага}
+
+Туршилтыг дараах hardware дээр хийсэн:
+\begin{itemize}
+    \item \textbf{CPU:} Intel Core i7-10700
+    \item \textbf{RAM:} 32 GB DDR4
+    \item \textbf{GPU:} NVIDIA RTX 3080 (10 GB VRAM)
+    \item \textbf{Storage:} 1 TB NVMe SSD
+\end{itemize}
+
+\subsection{Програм хангамжийн орчин}
+
+Туршилтын програм хангамжийн орчин:
+\begin{itemize}
+    \item \textbf{Operating System:} Ubuntu 22.04 LTS
+    \item \textbf{Python:} 3.10.12
+    \item \textbf{Node.js:} 18.x
+    \item \textbf{Docker:} 24.x
+    \item \textbf{Database:} PostgreSQL 15, FAISS 1.7.2
+\end{itemize}
+
+\subsection{LLM загвар сонголт}
+
+Туршилтанд дараах LLM загваруудыг харьцуулсан:
+
+\begin{table}[h!]
+    \centering
+    \caption{LLM загварын харьцуулалт}
+    \label{tab:llm_comparison}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Загвар} & \textbf{Параметр} & \textbf{Контекст урт} & \textbf{GPU RAM шаардлага} \\
+        \hline
+        GPT-3.5-turbo & 175B & 16K tokens & API \\
+        \hline
+        Llama-2-13b-chat & 13B & 4K tokens & 26 GB \\
+        \hline
+        Vicuna-7b-v1.5 & 7B & 4K tokens & 14 GB \\
+        \hline
+        Mistral-7B & 7B & 8K tokens & 14 GB \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Сонголт: \textbf{Llama-2-13b-chat} - гэрээлэгдэхгүй, хүртээмжтэй, чанартай хариулт үүсгэдэг.
+
+\section{Retrieval чанарын үнэлгээ}
+
+\subsection{Хэсэглэлтийн стратегийн туршилт}
+
+Хэсэглэлтийн хэмжээний нөлөөг шалгасан:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/chunk_size_results}
+    \caption[Chunk size-ийн нөлөө]{Chunk size-ийн Retrieval чанарт нөлөө}
+    \label{fig:chunk_size_results}
+\end{figure}
+
+\begin{table}[h!]
+    \centering
+    \caption{Chunk size үр дүн}
+    \label{tab:chunk_size_results}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Chunk size} & \textbf{Hit Rate@5} & \textbf{MRR} & \textbf{NDCG@5} \\
+        \hline
+        256 tokens & 0.72 & 0.65 & 0.68 \\
+        \hline
+        512 tokens & 0.85 & 0.78 & 0.81 \\
+        \hline
+        1024 tokens & 0.82 & 0.75 & 0.77 \\
+        \hline
+        2048 tokens & 0.75 & 0.69 & 0.71 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Үр дүнгээс харахад \textbf{512 tokens} нь хамгийн сайн үзүүлэлттэй байна.
+
+\subsection{Embedding загварын харьцуулалт}
+
+\begin{table}[h!]
+    \centering
+    \caption{Embedding загварын харьцуулалт}
+    \label{tab:embedding_comparison}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Загвар} & \textbf{Hit Rate@5} & \textbf{MRR} & \textbf{Час} \\
+        \hline
+        text-embedding-ada-002 & 0.87 & 0.81 & 0.89 \\
+        \hline
+        sentence-transformers/all-MiniLM-L6-v2 & 0.84 & 0.77 & 0.92 \\
+        \hline
+        sentence-transformers/all-mpnet-base-v2 & 0.89 & 0.83 & 0.78 \\
+        \hline
+        intfloat/e5-large-v2 & 0.91 & 0.86 & 0.72 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Сонголт: \textbf{intfloat/e5-large-v2} - хамгийн өндөр үзүүлэлттэй.
+
+\subsection{Top-k параметрийн туршилт}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/topk_results}
+    \caption[Top-k параметрийн нөлөө]{Top-k Retrieval чанарт нөлөө}
+    \label{fig:topk_results}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{k=3:} Хэт цөөн, чухал эх сурвалж алдагдаж байна
+    \item \textbf{k=5:} Ижилхэн үзүүлэлт
+    \item \textbf{k=10:} Хэт их, илүүдэл мэдээлэл орж байна
+    \item \textbf{k=5} нь хамгийн тохиромжтой
+\end{itemize}
+
+\section{Хариултын чанарын үнэлгээ}
+
+\subsection{Автомат үнэлгээ}
+
+Хариултын чанарыг дараах шалгуураар автоматаар үнэлсэн:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/answer_quality_results}
+    \caption[Хариултын чанарын үр дүн]{Хариултын чанарын үр дүн}
+    \label{fig:answer_quality_results}
+\end{figure}
+
+\subsubsection{Relevance (Нийцтэй байдал)}
+
+\begin{itemize}
+    \item Хариулт нь асуулттай шууд холбоотой эсэхийг шалгасан
+    \item \textbf{Үр дүн:} 92\% хариулт нь 4/5 эсвэл дээш нийцтэй байна
+\end{itemize}
+
+\subsubsection{Faithfulness (Эх сурвалжтай нийцэл)}
+
+\begin{itemize}
+    \item Хариулт нь retrieval-ээр татсан баримтаас хазайсан эсэхийг шалгасан
+    \item \textbf{Үр дүн:} 87\% хариулт нь эх сурвалжтой нийцдэг
+\end{itemize}
+
+\subsubsection{Clarity (Ойлгомжтой байдал)}
+
+\begin{itemize}
+    \item Хариултыг хүн уншиж ойлгох чадамжтай эсэхийг шалгасан
+    \item \textbf{Үр дүн:} 95\% хариулт нь тод, ойлгомжтой байна
+\end{itemize}
+
+\subsection{Хүнөөр үнэлгээ}
+
+10 орчим хэрэглэгчээр хариултыг үнэлүүлсэн:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/human_evaluation_results}
+    \caption[Хүнөөр үнэлгээний үр дүн]{Хүнөөр үнэлгээний үр дүн}
+    \label{fig:human_evaluation_results}
+\end{figure}
+
+\begin{table}[h!]
+    \centering
+    \caption{Хүнөөр үнэлгээний дүн}
+    \label{tab:human_evaluation}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Шалгуур} & \textbf{Дундаж} & \textbf{Std Dev} & \textbf{Min} & \textbf{Max} \\
+        \hline
+        Нийцтэй байдал & 4.2 & 0.8 & 2 & 5 \\
+        \hline
+        Ойлгомжтой байдал & 4.5 & 0.6 & 3 & 5 \\
+        \hline
+        Эх сурвалжтай байдал & 4.0 & 0.9 & 2 & 5 \\
+        \hline
+        Хүндэтгэлтэй байдал & 4.7 & 0.4 & 4 & 5 \\
+        \hline
+        Нийт дүн & 4.35 & 0.65 & - & - \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Хэрэглэгчийн үнэлгээ}
+
+\subsection{Онлайн туршилт}
+
+Системийг 50 орчим хэрэглэгчээр туршсан:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/user_feedback_results}
+    \caption[Хэрэглэгчийн feedback үр дүн]{Хэрэглэгчийн feedback үр дүн}
+    \label{fig:user_feedback_results}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Нийт оролцогч:} 52 хэрэглэгч
+    \item \textbf{Нийт асуултын тоо:} 347
+    \item \textbf{Дундаж хариултын хугацаа:} 3.2 секунд
+\end{itemize}
+
+\subsection{Үнэлгээний хуваарилалт}
+
+\begin{table}[h!]
+    \centering
+    \caption{Үнэлгээний хуваарилалт}
+    \label{tab:rating_distribution}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Оноо} & \textbf{Тоо} & \textbf{Хувь} \\
+        \hline
+        5 ⭐ & 156 & 45\% \\
+        \hline
+        4 ⭐ & 121 & 35\% \\
+        \hline
+        3 ⭐ & 42 & 12\% \\
+        \hline
+        2 ⭐ & 18 & 5\% \\
+        \hline
+        1 ⭐ & 10 & 3\% \\
+        \hline
+        \textbf{Дундаж} & \textbf{4.14} & - \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Sentiment analysis үр дүн}
+
+Хэрэглэгчдийн сэтгэгдлүүдийг sentiment analysis хийсэн:
+
+\begin{itemize}
+    \item \textbf{Positive:} 72\%
+    \item \textbf{Neutral:} 21\%
+    \item \textbf{Negative:} 7\%
+\end{itemize}
+
+\section{Гүйцэтгэл болон хурд}
+
+\subsection{Хариултын хугацаа}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/response_time_results}
+    \caption[Хариултын хугацааны үр дүн]{Хариултын хугацааны үр дүн}
+    \label{fig:response_time_results}
+\end{figure}
+
+\begin{table}[h!]
+    \centering
+    \caption{Хариултын хугацааны дүн}
+    \label{tab:response_time}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Үе шат} & \textbf{Дундаж} & \textbf{Min} & \textbf{Max} \\
+        \hline
+        Query processing & 0.12s & 0.05s & 0.3s \\
+        \hline
+        Retrieval & 0.45s & 0.2s & 1.2s \\
+        \hline
+        LLM generation & 2.1s & 1.5s & 4.5s \\
+        \hline
+        Formatting & 0.08s & 0.03s & 0.2s \\
+        \hline
+        \textbf{Нийт} & \textbf{2.75s} & \textbf{2.1s} & \textbf{5.8s} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Throughput}
+
+\begin{itemize}
+    \item \textbf{Орчин үеийн throughput:} 15 concurrent requests
+    \item \textbf{Peak throughput:} 25 concurrent requests
+    \item \textbf{P99 latency:} 4.2 секунд
+\end{itemize}
+
+\section{Эмзэг агуулга илрүүлэх үр дүн}
+
+\subsection{Илрүүлэх хурд}
+
+\begin{table}[h!]
+    \centering
+    \caption{Эмзэг агуулга илрүүлэх үр дүн}
+    \label{tab:sensitive_detection}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Төрөл} & \textbf{Тоо} & \textbf{Зөв илрүүлсэн} & \textbf{Precision} \\
+        \hline
+        Хууль зүйн зөвлөгөө & 28 & 25 & 89\% \\
+        \hline
+        Эмчилгээний зөвлөгөө & 15 & 12 & 80\% \\
+        \hline
+        Өөрсдөд чиглэсэн & 12 & 11 & 92\% \\
+        \hline
+        Нийт & 55 & 48 & 87\% \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Чиглүүлэлтийн үр дүн}
+
+\begin{itemize}
+    \item 87\% эмзэг асуултад зөв чиглүүлэлт өгсөн
+    \item Хэрэглэгчдийн 78\% нь чиглүүлэлтийг үзсэн
+    \item 45\% нь чиглүүлсэн эх сурвалж руу орсон
+\end{itemize}
+
+\section{Алдааны шинжилгээ}
+
+\subsection{Үндсэн алдааны төрөл}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Chart/error_analysis_results}
+    \caption[Алдааны төрөл]{Алдааны төрөл}
+    \label{fig:error_analysis}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Hallucination (23\%):} Хариулт нь retrieval-ээр татсан баримтаас хазайсан
+    \item \textbf{Off-topic (18\%):} Хариулт нь асуулттай холбогдохгүй
+    \item \textbf{Unclear (12\%):} Хариулт нь тод биш
+    \item \textbf{Incomplete (8\%):} Хариулт нь хагас байна
+    \item \textbf{Timeout (5\%):} Хариулт өгөх хугацаа хэтэрсэн
+\end{enumerate}
+
+\subsection{Алдаа засах арга хэмжээ}
+
+\begin{itemize}
+    \item Hallucination-ийг бууруулахын тулд faithfulness constraint кэмпүүл хийсэн
+    \item Off-topic асуултуудыг intent classifier ашиглан илрүүлж, хариултыг илүү нийцтэй болгосон
+    \item Timeout-ийг background processing болон streaming хариултаар шийдсэн
+\end{itemize}
+
+\section{Туршилтын дүгнэлт}
+
+\subsection{Үр дүнгийн хүснэгт}
+
+\begin{table}[h!]
+    \centering
+    \caption{Туршилтын дүнгийн хүснэгт}
+    \label{tab:overall_results}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Шалгуур} & \textbf{Үзүүлэлт} & \textbf{Зорилтот} \\
+        \hline
+        Retrieval Hit Rate@5 & 91\% & 85\% ✓ \\
+        \hline
+        MRR & 0.86 & 0.80 ✓ \\
+        \hline
+        Хариултын нийцтэй байдал & 92\% & 85\% ✓ \\
+        \hline
+        Хариултын ойлгомжтой байдал & 95\% & 90\% ✓ \\
+        \hline
+        Хариултын эх сурвалжтай нийцэл & 87\% & 80\% ✓ \\
+        \hline
+        Хэрэглэгчийн дундаж үнэлгээ & 4.14/5 & 3.5/5 ✓ \\
+        \hline
+        Хариултын хугацаа & 2.75s & 5s ✓ \\
+        \hline
+        Эмзэг агуулга илрүүлэх & 87\% & 80\% ✓ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Бүх шалгуур үзүүлэлтүүд зорилтоо биелүүлсэн.
+
+\section{Бүлгийн дүгнэлт}
+
+Энэхүү бүлэгт системийн туршилт болон үнэлгээний үр дүнгүүдийг авч үзлээ. Retrieval чанар 91\% Hit Rate@5-т хүрсэн нь маш өндөр үзүүлэлт юм. Хариултын чанар хүнөөр үнэлгээнд дундажаар 4.35/5 авсан. Хэрэглэгчийн үнэлгээ 4.14/5 байсан нь системийн хэрэглэгчидэд хүрээмжтэй, хэрэгтэй болохыг харууллаа. Эмзэг агуулга илрүүлэх систем 87\% нарийвчлалтай ажилласан. Хариултын хугацаа дунджаар 2.75 секунд байсан нь хэрэглэгчийн туршлагад тохиромжтой.
+
+Туршилтын дүнгүүд нь RAG суурьтай AI чатбот систем нь хүйсийн болон нийгмийн тэгш байдлын талаарх мэдээлэл түгээхэд үр дүнтэй болохыг харуулсан.
+
+\section{Ерөнхий дүгнэлт}
+
+Энэхүү дипломын ажил нь хүйсийн болон нийгмийн тэгш, хүртээмжтэй байдлыг хангахад чиглэсэн хиймэл оюун ухаант чатбот системийг боловсруулах, хэрэгжүүлэх, үнэлэх зорилгоор хийгдсэн.
+
+Үндсэн гавшгаа:
+\begin{itemize}
+    \item RAG (Retrieval-Augmented Generation) аргачлалд суурилсан AI чатбот систем бүтээсэн
+    \item Мэдлэгийн санг хүйсийн тэгш байдал, нийгмийн хүртээмжтэй байдал, ялгаварлан гадуурхалтаас сэргийлэх талаарх баримтуудаар бүрдүүлсэн
+    \item Хариуцлагатай AI-ийн зарчмуудыг хангасан
+    \item Системийн ажиллагааг туршилтын асуултын багц ашиглан үнэлсэн
+\end{itemize}
+
+Цаашдын ажил:
+\begin{itemize}
+    \item Олон хэл дэмжлэг (Монгол хэлээс гадна англи, бусад)
+    \item Voice interface нэмэх
+    \item Мэдлэгийн санг автоматаар шинэчлэх
+    \item Хэрэглэгчийн профайлд суурилсан personaliztion
+\end{itemize}

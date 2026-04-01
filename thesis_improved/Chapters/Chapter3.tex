@@ -1,0 +1,359 @@
+% Бүлэг 3
+
+\chapter{Системийн зохиомж}
+\label{Chapter3}
+
+\section{Өгөгдлийн ерөнхий схем}
+
+Энэхүү хэсэгт чатбот системийн өгөгдлийн ерөнхий схемийг тодорхойлно. Өгөгдлийн схем нь системийн үндсэн entity-үүд болон тэдгээрийн хоорондын хамаарлыг илэрхийлнэ.
+
+Системийн үндсэн entity-үүд:
+
+\subsection{Хэрэглэгч (User)}
+
+Хэрэглэгч entity нь системд бүртгэлтэй хэрэглэгчдийн мэдээллийг агуулна:
+\begin{itemize}
+    \item \textbf{user\_id:} Хэрэглэгчийн өвөрмөц дугаар
+    \item \textbf{username:} Хэрэглэгчийн нэр
+    \item \textbf{email:} Цахим шуудангийн хаяг
+    \item \textbf{created\_at:} Бүртгүүлсэн огноо
+    \item \textbf{role:} Хэрэглэгчийн эрх (хэрэглэгч/админ)
+\end{itemize}
+
+\subsection{Асуулт (Question)}
+
+Асуулт entity нь хэрэглэгчийн асуултуудын түүх болон холбогдох мэдээллийг агуулна:
+\begin{itemize}
+    \item \textbf{question\_id:} Асуултын өвөрмөц дугаар
+    \item \textbf{user\_id:} Асуулт асуусан хэрэглэгчийн ID
+    \item \textbf{question\_text:} Асуултын текст
+    \item \textbf{created\_at:} Асуулт асуусан огноо
+    \item \textbf{category:} Асуултын ангилал
+\end{itemize}
+
+\subsection{Хариулт (Answer)}
+
+Хариулт entity нь системийн өгсөн хариултууд болон тэдгээрийн чанарын үнэлгээг агуулна:
+\begin{itemize}
+    \item \textbf{answer\_id:} Хариултын өвөрмөц дугаар
+    \item \textbf{question\_id:} Хариулт өгсөн асуултын ID
+    \item \textbf{answer\_text:} Хариултын текст
+    \item \textbf{source\_citations:} Ашигласан эх сурвалжийн жагсаалт
+    \item \textbf{created\_at:} Хариулт өгсөн огноо
+    \item \textbf{confidence\_score:} Хариултын итгэлтийн үзүүлэлт
+\end{itemize}
+
+\subsection{Эх сурвалж (Source)}
+
+Эх сурвалж entity нь мэдлэгийн санд ашиглагдах баримтуудын мэдээллийг агуулна:
+\begin{itemize}
+    \item \textbf{source\_id:} Эх сурвалжийн өвөрмөц дугаар
+    \item \textbf{title:} Баримтын гарчиг
+    \item \textbf{content:} Баримтын агуулга
+    \item \textbf{source\_type:} Эх сурвалжийн төрөл (хууль/бодлого/заавар)
+    \item \textbf{url:} Эх сурвалжийн холбоос
+    \item \textbf{created\_at:} Нэмсэн огноо
+    \item \textbf{chunk\_count:} Хэсэглэсэн chunk-ийн тоо
+\end{itemize}
+
+\subsection{Embedding өгөгдөл (Embedding)}
+
+Embedding entity нь баримтуудын вектор дүрслэл болон хайлтын индексүүдийг агуулна:
+\begin{itemize}
+    \item \textbf{embedding\_id:} Embedding-ийн өвөрмөц дугаар
+    \item \textbf{source\_id:} Хамаарах эх сурвалжийн ID
+    \item \textbf{chunk\_text:} Хэсэглэсэн текст
+    \item \textbf{chunk\_index:} Хэсэглэлтийн индекс
+    \item \textbf{vector\_data:} Вектор өгөгдөл
+    \item \textbf{metadata:} Мета өгөгдөл
+\end{itemize}
+
+\subsection{Үнэлгээ (Feedback)}
+
+Үнэлгээ entity нь хэрэглэгчдийн санал хүсэлт болон чанарын үнэлгээг агуулна:
+\begin{itemize}
+    \item \textbf{feedback\_id:} Үнэлгээний өвөрмөц дугаар
+    \item \textbf{answer\_id:} Хариултын ID
+    \item \textbf{user\_id:} Үнэлгээ өгсөн хэрэглэгчийн ID
+    \item \textbf{rating:} Үнэлгээ (1-5)
+    \item \textbf{comment:} Сэтгэгдэл
+    \item \textbf{created\_at:} Үнэлгээ өгсөн огноо
+\end{itemize}
+
+\subsection{Лог (Log)}
+
+Лог entity нь системийн ажиллагаа болон алдааны мэдээллийг агуулна:
+\begin{itemize}
+    \item \textbf{log\_id:} Логийн өвөрмөц дугаар
+    \item \textbf{timestamp:} Лог бичсэн огноо
+    \item \textbf{event\_type:} Үйлдэл хийгдсэн төрөл
+    \item \textbf{user\_id:} Хамаарах хэрэглэгчийн ID
+    \item \textbf{question\_id:} Хамаарах асуултын ID
+    \item \textbf{response\_time:} Хариулт өгсөн хугацаа
+    \item \textbf{status:} Амжилттай/Алдаатай
+\end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=15cm,height=20cm,keepaspectratio]{Diagrams/Entity}
+    \caption[Өгөгдлийн ерөнхий схем]{Өгөгдлийн ерөнхий схем}
+    \label{fig:entity_diagram}
+\end{figure}
+
+\section{Класс диаграм}
+
+Класс диаграм нь системийн объект хандалтын архитектурыг илэрхийлнэ. Дараах диаграмт системийн үндсэн классууд болон тэдгээрийн хамаарал, удамшилт, агрегацыг үзүүлсэн.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[angle=90,scale=0.3]{Diagrams/z_class}
+    \caption[Зохиомжийн шатны класс диаграм]{Зохиомжийн шатны класс диаграм}
+    \label{fig:class_diagram}
+\end{figure}
+
+Системийн үндсэн классууд:
+
+\subsection{ChatInterface}
+
+Хэрэглэгчийн чат интерфэйсийг удирдах класс:
+\begin{itemize}
+    \item \textbf{属性:} messageList, inputField, sendButton
+    \item \textbf{方法:} sendMessage(), displayResponse(), clearChat()
+\end{itemize}
+
+\subsection{QueryProcessor}
+
+Хэрэглэгчийн асуултыг боловсруулах класс:
+\begin{itemize}
+    \item \textbf{属性:} queryText, intent, entities
+    \item \textbf{方法:} processQuery(), extractIntent(), detectSensitiveContent()
+\end{itemize}
+
+\subsection{RetrievalEngine}
+
+Мэдлэгийн сангаас холбогдох баримтуудыг хайх класс:
+\begin{itemize}
+    \item \textbf{属性:} vectorDB, embeddingModel, topK
+    \item \textbf{方法:} retrieve(), rerank(), computeSimilarity()
+\end{itemize}
+
+\subsection{LLMGenerator}
+
+Том хэлний загвараар хариулт үүсгэх класс:
+\begin{itemize}
+    \item \textbf{属性:} llmModel, promptTemplate, temperature
+    \item \textbf{方法:} generateResponse(), formatPrompt(), extractCitations()
+\end{itemize}
+
+\subsection{ResponseFormatter}
+
+Хариултыг хэрэглэгчид ойлгомжтой хэлбэрээр форматлах класс:
+\begin{itemize}
+    \item \textbf{属性:} citations, sources, formattedText
+    \item \textbf{方法:} format(), addCitations(), highlightKeywords()
+\end{itemize}
+
+\subsection{FeedbackManager}
+
+Хэрэглэгчийн санал хүсэлтийг удирдах класс:
+\begin{itemize}
+    \item \textbf{属性:} feedbackList, ratings
+    \item \textbf{方法:} submitFeedback(), getAverageRating(), analyzeFeedback()
+\end{itemize}
+
+\section{Дарааллын диаграм}
+
+Дарааллын диаграмууд нь системийн үндсэн функцуудын ажиллагааны дарааллыг илэрхийлнэ.
+
+\subsection{Асуулт хүлээн авах дарааллын диаграм}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.5]{Diagrams/event_s}
+    \caption[Асуулт хүлээн авах дарааллын диаграм]{Асуулт хүлээн авах дарааллын диаграм}
+    \label{fig:query_sequence}
+\end{figure}
+
+Дарааллын алхамууд:
+\begin{enumerate}
+    \item Хэрэглэгч асуултаа оруулна
+    \item ChatInterface нь QueryProcessor-т дамжуулна
+    \item QueryProcessor асуултыг боловсруулна
+    \item QueryProcessor RetrievalEngine-ийг дуудна
+    \item RetrievalEngine мэдлэгийн сангаас холбогдох баримтуудыг хайн олох
+    \item RetrievalEngine олдсон баримтуудыг буцаана
+    \item QueryProcessor LLMGenerator-ийг дуудна
+    \item LLMGenerator хариулт үүсгэнэ
+    \item ResponseFormatter хариултыг форматлана
+    \item ChatInterface хариултыг харуулна
+\end{enumerate}
+
+\subsection{Үнэлгээ өгөх дарааллын диаграм}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.55]{Diagrams/comment_s}
+    \caption[Сэтгэгдэл бичих дарааллын диаграм]{Сэтгэгдэл бичих дарааллын диаграм}
+    \label{fig:feedback_sequence}
+\end{figure}
+
+\subsection{Мэдлэгийн сан шинэчлэх дарааллын диаграм}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.55]{Diagrams/create_s}
+    \caption[Мэдлэгийн сан шинэчлэх дарааллын диаграм]{Мэдлэгийн сан шинэчлэх дарааллын диаграм}
+    \label{fig:knowledge_update_sequence}
+\end{figure}
+
+\section{Төлөвийн диаграм}
+
+Төлөвийн диаграм нь системийн үндсэн объект болон тэдгээрийн төлөвийн өөрчлөлтийг үзүүлнэ.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.55]{Diagrams/state}
+    \caption[Асуулт боловсруулах төлөвийн диаграм]{Асуулт боловсруулах төлөвийн диаграм}
+    \label{fig:state_diagram}
+\end{figure}
+
+Системийн төлөвүүд:
+\begin{itemize}
+    \item \textbf{Idle:} Систем хүлээж байна
+    \item \textbf{QueryReceived:} Асуулт хүлээн авсан
+    \item \textbf{Processing:} Боловсруулж байна
+    \item \textbf{Retrieving:} Мэдлэгийн сангаас хайлт хийж байна
+    \item \textbf{Generating:} Хариулт үүсгэж байна
+    \item \textbf{ResponseReady:} Хариулт бэлэн болсон
+    \item \textbf{SensitiveDetected:} Эмзэг агуулга илрэх
+    \item \textbf{Redirecting:} Эх сурвалж руу чиглүүлж байна
+    \item \textbf{Completed:} Дуусан
+    \item \textbf{Error:} Алдаа гарсан
+\end{itemize}
+
+\section{Хэрэглэгчийн интерфейс}
+
+\subsection{Интерфейсийн ерөнхий шатамбаар}
+
+Хэрэглэгчийн интерфейс нь дараах үндсэн хэсгүүдтэй:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.4]{Chart/Chart1}
+    \caption[Чатботын үндсэн интерфейс]{Чатботын үндсэн интерфейс}
+    \label{fig:ui_main}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Толгой хэсэг (Header):}
+    \begin{itemize}
+        \item Системийн нэр, лого
+        \item Тусламжийн товчлуур
+        \item Хэрэглэгчийн профайл холбоос
+    \end{itemize}
+    
+    \item \textbf{Чат цонх (Chat Window):}
+    \begin{itemize}
+        \item Харилцааны түүх
+        \item Хариултын timestamp
+        \item Эх сурвалжийн холбоосууд
+        \item Үнэлгээний товчлуурууд
+    \end{itemize}
+    
+    \item \textbf{Асуулт оруулах хэсэг (Input Area):}
+    \begin{itemize}
+        \item Текст оруулах талбар
+        \item Илгээх товчлуур
+        \item Түүх цэвэрлэх товчлуур
+    \end{itemize}
+    
+    \item \textbf{Хажуугийн самбар (Sidebar):}
+    \begin{itemize}
+        \item Ангилал сонгох
+        \item Сүүлийн асуултууд
+        \item Хадгалсан хариултууд
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Хариултын интерфейс}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.4]{Chart/Chart2}
+    \caption[Хариултын интерфейс]{Хариултын интерфейс}
+    \label{fig:ui_response}
+\end{figure}
+
+Хариултын хэсэгт:
+\begin{itemize}
+    \item Хариултын текст
+    \item Эх сурвалжийн жагсаалт (ишлэлүүд)
+    \item Related questions (Холбогдох асуултууд)
+    \item Үнэлгээ өгөх товчлуурууд (👍 👎)
+    \item Хариултыг хуваалцах товчлуур
+\end{itemize}
+
+\section{Админ панель}
+
+\subsection{Ерөнхий харагдац}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.4]{Chart/Chart3}
+    \caption[Админ панелийн харагдац]{Админ панелийн харагдац}
+    \label{fig:ui_admin}
+\end{figure}
+
+Админ панель нь дараах хэсгүүдтэй:
+\begin{itemize}
+    \item \textbf{Статистик хуудас:} Нийт асуулт, хариулт, хэрэглэгчийн тоо
+    \item \textbf{Мэдлэгийн сан удирдах:} Баримт нэмэх, засах, устгах
+    \item \textbf{Үнэлгээний хуудас:} Хэрэглэгчдийн санал хүсэлт
+    \item \textbf{Лог харах:} Системийн логууд
+    \item \textbf{Тохиргоо:} Системийн тохиргоонууд
+\end{itemize}
+
+\section{Тайлан, статистик үзүүлэлтийн загвар}
+
+\subsection{Үндсэн статистикууд}
+
+Систем дараах статистик үзүүлэлтүүдийг гаргана:
+
+\begin{itemize}
+    \item \textbf{Өдөр тутмын асуултын тоо:} Өнгөрсөн 24 цагийн асуултууд
+    \item \textbf{Нийт хариултын тоо:} Бүх цагаар хариулсан асуултууд
+    \item \textbf{Дундаж хариултын хугацаа:} Асуултаас хариулт хүртэлх дундаж хугацаа
+    \item \textbf{Үнэлгээний дундаж:} Хэрэглэгчдийн өгсөн дундаж үнэлгээ
+    \item \textbf{Хамгийн түгээмэл асуултууд:} Ихэвчлэн асуудаг асуултууд
+\end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.4]{Chart/Chart4}
+    \caption[Статистик хуудас]{Статистик хуудас}
+    \label{fig:ui_stats}
+\end{figure}
+
+\subsection{Retrieval чанарын график}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.4]{Chart/Chart5}
+    \caption[Retrieval чанарын график]{Retrieval чанарын график}
+    \label{fig:ui_retrieval_quality}
+\end{figure}
+
+\subsection{Хэрэглэгчийн үнэлгээний хуваарилалт}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.4]{Chart/Chart6}
+    \caption[Үнэлгээний хуваарилалт]{Үнэлгээний хуваарилалт}
+    \label{fig:ui_ratings}
+\end{figure}
+
+\section{Бүлгийн дүгнэлт}
+
+Энэхүү бүлэгт чатбот системийн зохиомжийг өгөгдлийн схем, класс диаграм, дарааллын диаграм, төлөвийн диаграм болон хэрэглэгчийн интерфейсийн хэсгvvдээр авч үзлээ. Өгөгдлийн схем нь системийн үндсэн entity-үүд болон тэдгээрийн хоорондын хамаарлыг тодорхойлсон. Класс диаграм нь объект хандалтын архитектурыг үзүүлсэн бол дарааллын диаграмууд нь үндсэн функцуудын ажиллагааны дарааллыг илэрхийллээ. Төлөвийн диаграм нь системийн боломжит төлөвүүд болон тэдгээрийн хоорондын шилжилтийг харууллаа. Хэрэглэгчийн интерфейс болон админ панелийн зохиомж нь хэрэглэгчдэд хялбар, ойлгомжтой интерфэйс бүрдүүлэхэд чиглэсэн.
+
+Дараах бүлэгт энэхүү зохиомж дээр үндэслэн системийн хэрэгжилтийг авч үзнэ.

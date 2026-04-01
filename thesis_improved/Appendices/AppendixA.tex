@@ -1,0 +1,72 @@
+\chapter{Prototype Progress and Current Implementation Status}
+\label{AppendixA}
+
+This appendix summarizes the current implementation progress of the diploma
+project prototype. It was added to document the practical development work
+completed alongside the thesis writing.
+
+\section{Implemented backend prototype}
+
+The software side of the project currently includes a working backend
+prototype for the AI chatbot system. The implemented prototype contains the
+following modules:
+
+\begin{itemize}
+    \item \textbf{Document processing pipeline} for cleaning raw text, splitting
+    documents into chunks, and attaching metadata to each chunk.
+    \item \textbf{Embedding generation module} with support for transformer-based
+    embeddings when dependencies are available and a deterministic fallback
+    embedding method for lightweight execution.
+    \item \textbf{Vector retrieval module} supporting similarity search and a
+    fallback NumPy-based search mode when FAISS is unavailable.
+    \item \textbf{Hybrid retrieval module} that combines semantic retrieval with
+    keyword-based scoring to improve grounding quality.
+    \item \textbf{Prompt construction module} for formatting retrieved context,
+    drafting grounded answers, and preparing source citations.
+    \item \textbf{Sensitive content detection module} for routing high-risk
+    questions toward official or professional support resources.
+    \item \textbf{FastAPI service endpoints} for health checks, chat requests,
+    answer history, feedback submission, source listing, source creation, and
+    reindexing.
+\end{itemize}
+
+\section{Current prototype workflow}
+
+The implemented prototype follows this workflow:
+
+\begin{enumerate}
+    \item Read source content from the local knowledge base.
+    \item Clean and chunk the documents into retrieval-ready segments.
+    \item Generate embeddings for the chunks.
+    \item Store the chunks in an in-memory retrieval structure.
+    \item Accept a user question through the API.
+    \item Detect whether the question contains sensitive content.
+    \item Run hybrid retrieval over the indexed chunks.
+    \item Build a grounded response draft from the retrieved context.
+    \item Return the answer together with source citations and confidence score.
+\end{enumerate}
+
+\section{Why this progress is important}
+
+This practical work is important for the diploma project because it moves the
+thesis beyond conceptual system design and demonstrates that the proposed
+architecture can be translated into a functioning software prototype. In
+particular, the implementation now provides a clearer link between:
+
+\begin{itemize}
+    \item the design described in Chapter 3,
+    \item the implementation discussion in Chapter 4, and
+    \item the experimental discussion in Chapter 5.
+\end{itemize}
+
+\section{Immediate next steps}
+
+The next development tasks are:
+
+\begin{itemize}
+    \item connect the prototype to a persistent database,
+    \item extend the knowledge base with curated legal and educational sources,
+    \item improve the quality of generated answers with stronger reranking,
+    \item add a full frontend user interface for live testing, and
+    \item collect structured evaluation data from a larger group of users.
+\end{itemize}
